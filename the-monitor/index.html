@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Monitor — Hi-fi network streamer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A08;
+  --bg-soft: #111110;
+  --bg-card: #161614;
+  --line: rgba(255,255,255,0.06);
+  --line-soft: rgba(255,255,255,0.04);
+  --text: #E8E4DC;
+  --text-soft: #A39C8E;
+  --text-mute: #6E685D;
+  --accent: #D4A855;
+  --accent-soft: rgba(212,168,85,0.15);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+
+/* film grain overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999;
+  mix-blend-mode: overlay;
+}
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.wrap-narrow { max-width: 760px; margin: 0 auto; padding: 0 32px; }
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(10,10,8,0.7);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 32px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; letter-spacing: 0.5px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand em { color: var(--accent); font-style: normal; }
+.concept-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: 1.5px;
+  color: var(--text-mute);
+  border: 1px solid var(--line);
+  padding: 4px 8px; border-radius: 2px;
+  font-style: normal;
+}
+@media (max-width: 880px) { .concept-badge { display: none; } }
+.nav-links { display: flex; gap: 28px; font-size: 13px; color: var(--text-soft); }
+.nav-links a { color: inherit; text-decoration: none; transition: color .25s; }
+.nav-links a:hover { color: var(--text); }
+.nav-buy {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); border: 1px solid var(--accent-soft);
+  padding: 7px 16px; border-radius: 2px;
+  text-decoration: none;
+  transition: background .25s;
+}
+.nav-buy:hover { background: var(--accent-soft); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; padding: 100px 0 60px;
+}
+.hero-inner { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: center; }
+.hero-text { padding-left: 8px; }
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 28px;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 6vw, 88px);
+  font-weight: 400; letter-spacing: -1.5px;
+  line-height: 1.05; margin-bottom: 24px;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero-tag {
+  font-size: 21px; color: var(--text-soft);
+  line-height: 1.55; max-width: 460px; margin-bottom: 22px;
+  font-weight: 300;
+}
+.hero-sub { font-size: 14px; color: var(--text-mute); max-width: 380px; }
+.hero-image { position: relative; }
+.hero-image img {
+  width: 100%; border-radius: 4px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+}
+
+/* ── ORBIT (full-bleed image with overlay text) ── */
+.orbit {
+  position: relative; margin-top: 40px;
+  border-top: 1px solid var(--line-soft);
+}
+.orbit-image { position: relative; }
+.orbit-image img { width: 100%; }
+.orbit-text { padding: 100px 0; text-align: center; }
+.orbit-text .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 24px;
+}
+.orbit-text h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 400; letter-spacing: -0.5px;
+  line-height: 1.15; max-width: 720px; margin: 0 auto 24px;
+}
+.orbit-text h2 em { font-style: italic; color: var(--accent); }
+.orbit-text p {
+  font-size: 17px; color: var(--text-soft);
+  max-width: 600px; margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ── SPLIT SECTIONS (image-text alternating) ── */
+.split {
+  padding: 110px 0;
+  border-top: 1px solid var(--line-soft);
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+}
+.split.reverse > img { grid-column: 2; grid-row: 1; }
+.split.reverse > .split-text { grid-column: 1; grid-row: 1; }
+.split img { border-radius: 4px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+.split-text .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.split-text h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 400; letter-spacing: -0.4px;
+  line-height: 1.2; margin-bottom: 22px;
+}
+.split-text h3 em { font-style: italic; color: var(--accent); }
+.split-text p {
+  font-size: 16px; color: var(--text-soft);
+  line-height: 1.75; margin-bottom: 16px;
+}
+.split-text p:last-child { margin-bottom: 0; }
+
+/* ── THREE FEATURE CARDS ── */
+.features {
+  padding: 110px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.features-head { text-align: center; margin-bottom: 70px; }
+.features-head .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 18px;
+}
+.features-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 4vw, 52px); font-weight: 400;
+  letter-spacing: -0.5px; line-height: 1.15;
+}
+.features-head h2 em { font-style: italic; color: var(--accent); }
+.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.feat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 36px 32px;
+  transition: border-color .3s, transform .3s;
+}
+.feat-card:hover { border-color: var(--accent-soft); transform: translateY(-2px); }
+.feat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--accent); letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+.feat-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 400; line-height: 1.3;
+  margin-bottom: 14px;
+}
+.feat-card p {
+  font-size: 14px; color: var(--text-soft);
+  line-height: 1.7;
+}
+
+/* ── MATERIALS GRID ── */
+.materials {
+  padding: 110px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.materials-head { max-width: 720px; margin: 0 auto 70px; text-align: center; }
+.materials-head .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 16px;
+}
+.materials-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 4vw, 52px); font-weight: 400;
+  letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 18px;
+}
+.materials-head h2 em { font-style: italic; color: var(--accent); }
+.materials-head p { font-size: 17px; color: var(--text-soft); line-height: 1.65; }
+.material-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 80px; }
+.material-pair img { border-radius: 4px; }
+.material-list {
+  max-width: 720px; margin: 0 auto;
+  border-top: 1px solid var(--line-soft);
+}
+.material-row {
+  display: grid; grid-template-columns: minmax(180px, 1fr) 2fr;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.material-row dt {
+  color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+}
+.material-row dd { color: var(--text-soft); }
+
+/* ── SPECS TABLE ── */
+.specs {
+  padding: 110px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.specs-head { text-align: center; margin-bottom: 60px; }
+.specs-head .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 16px;
+}
+.specs-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 4vw, 52px); font-weight: 400;
+  letter-spacing: -0.5px; line-height: 1.15;
+}
+.specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; max-width: 880px; margin: 0 auto; }
+.spec-group h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--accent-soft);
+}
+.spec-row {
+  display: flex; justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.spec-row .lbl { color: var(--text-mute); }
+.spec-row .val { color: var(--text); font-weight: 400; text-align: right; }
+
+/* ── BACK PANEL SECTION ── */
+.back {
+  padding: 110px 0;
+  border-top: 1px solid var(--line-soft);
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+}
+.back img { border-radius: 4px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+.back-text .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.back-text h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 3vw, 42px); font-weight: 400;
+  letter-spacing: -0.4px; line-height: 1.2; margin-bottom: 22px;
+}
+.back-list { list-style: none; }
+.back-list li {
+  font-size: 14px; color: var(--text-soft);
+  padding: 10px 0; padding-left: 22px;
+  position: relative; line-height: 1.6;
+  border-bottom: 1px solid var(--line-soft);
+}
+.back-list li:last-child { border-bottom: 0; }
+.back-list li::before {
+  content: '·'; color: var(--accent);
+  position: absolute; left: 6px; font-size: 18px; line-height: 1;
+}
+
+/* ── PRICING / CTA STRIP ── */
+.cta {
+  padding: 110px 0;
+  border-top: 1px solid var(--line-soft);
+  text-align: center;
+}
+.cta .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.cta h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 4.5vw, 60px); font-weight: 400;
+  letter-spacing: -0.5px; line-height: 1.15;
+  margin-bottom: 28px;
+}
+.cta h2 em { font-style: italic; color: var(--accent); }
+.price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; color: var(--text-soft);
+  letter-spacing: 1px; margin-bottom: 32px;
+}
+.price b { color: var(--accent); font-weight: 400; font-size: 22px; }
+.cta-btn {
+  display: inline-block;
+  background: var(--accent); color: #0A0A08;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 16px 40px; border-radius: 2px;
+  text-decoration: none; font-weight: 400;
+  transition: opacity .25s;
+}
+.cta-btn:hover { opacity: 0.9; }
+.cta-secondary {
+  margin-top: 22px;
+  font-size: 12px; color: var(--text-mute);
+}
+
+/* ── FOOTER ── */
+footer {
+  padding: 60px 0 40px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 12px; color: var(--text-mute);
+  line-height: 1.8;
+}
+footer .open-source { font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; margin-bottom: 12px; }
+footer .acknowledgement { max-width: 540px; margin: 0 auto 12px; font-style: italic; }
+footer .copyright { letter-spacing: 1px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 880px) {
+  .wrap, .wrap-narrow, nav { padding-left: 20px; padding-right: 20px; }
+  .hero { padding: 60px 0 40px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+  .nav-links { display: none; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .split, .back { grid-template-columns: 1fr; gap: 40px; padding: 70px 0; }
+  .split.reverse > img,
+  .split.reverse > .split-text { grid-column: 1; grid-row: auto; }
+  .specs-grid { grid-template-columns: 1fr; gap: 40px; }
+  .material-pair { grid-template-columns: 1fr; }
+  .material-list { grid-template-columns: 1fr; gap: 0; }
+  .materials, .features, .specs, .cta { padding: 70px 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─────────────── NAV ─────────────── -->
+<nav>
+  <div class="brand">The <em>Monitor</em>
+    <span class="concept-badge">CONCEPT · DESIGN EXPLORATION</span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#materials">Materials</a>
+    <a href="#specs">Specs</a>
+    <a href="#cta">Reserve</a>
+  </div>
+  <a class="nav-buy" href="#cta">Reserve</a>
+</nav>
+
+<!-- ─────────────── HERO ─────────────── -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-eyebrow">Hi-fi network streamer</div>
+        <h1>The <em>Monitor</em></h1>
+        <p class="hero-tag">Hi-fi for the listener who values function over decoration.</p>
+        <p class="hero-sub">Folded steel. Brushed aluminium. Built by hand.</p>
+      </div>
+      <div class="hero-image">
+        <img src="assets/hero-three-quarter.png" alt="The Monitor — three-quarter hero view, off-white powder-coated steel monument with perforated grille and brushed aluminium control plate, screen glow ghosting through the perforations">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── ORBIT — the screen-as-soul moment ─────────────── -->
+<section class="orbit">
+  <div class="wrap">
+    <div class="orbit-text">
+      <div class="eyebrow">The screen is the soul</div>
+      <h2>A 7.84-inch display lives <em>behind a perforated grille.</em></h2>
+      <p>When music is playing, a soft band of warm light samples through the perforations. When the device is off, the front face reads as a clean industrial object — no dead glass, no plastic bezel, no smartphone register.</p>
+    </div>
+    <div class="orbit-image">
+      <img src="assets/hero-front-glow.png" alt="The Monitor — straight-on front view, showing the warm screen glow ghosting as a halftone of dots through the perforated steel grille">
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── SHELF SITUATION ─────────────── -->
+<section class="split">
+  <div class="wrap" style="display:contents;">
+    <img src="assets/situ-shelf.png" alt="The Monitor on an audiophile shelf between a turntable and an integrated amplifier">
+    <div class="split-text">
+      <div class="eyebrow">Made for the shelf</div>
+      <h3>Sits between a <em>Rega</em> and a <em>NAD</em> like it was always meant to.</h3>
+      <p>180 mm wide, 150 mm deep, 360 mm tall. The footprint of a paperback book. The presence of a heritage component.</p>
+      <p>Off-white powder-coated steel meets brushed aluminium. Slot-head stainless screws. No fake materials. No painted-on grain. The Monitor doesn't compete with your other gear — it joins it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── THREE FEATURE CARDS ─────────────── -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="features-head">
+      <div class="eyebrow">Designed with intent</div>
+      <h2>Three decisions that <em>shape every other one.</em></h2>
+    </div>
+    <div class="feat-grid">
+      <article class="feat-card">
+        <div class="feat-num">01</div>
+        <h4>Screen behind a grille.</h4>
+        <p>The 7.84-inch display sits behind a frosted glass panel and a 2 mm-perforated steel grille. When music is playing, a warm band of light ghosts through. When the device is off, the front face reads as a clean industrial panel — no dead glass, no plastic bezel.</p>
+      </article>
+      <article class="feat-card">
+        <div class="feat-num">02</div>
+        <h4>One knob, three buttons, one LED.</h4>
+        <p>Volume rotates on a precision aluminium shaft with positive detents. INPUT cycles sources. SOURCE selects within the source. STANDBY rests the system. The single ochre LED tells you it's on. That's the whole interface.</p>
+      </article>
+      <article class="feat-card">
+        <div class="feat-num">03</div>
+        <h4>Every joint shown.</h4>
+        <p>Four exposed slot-head screws hold the brushed aluminium control plate to the folded steel chassis. The grille is screwed in. The back panel is screwed in. We don't hide the way it goes together — we celebrate it.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── MATERIALS DETAIL ─────────────── -->
+<section class="materials" id="materials">
+  <div class="wrap">
+    <div class="materials-head">
+      <div class="eyebrow">Honest materials</div>
+      <h2>Steel, glass, aluminium. <em>That's the list.</em></h2>
+      <p>No painted plastics pretending to be metal. No vinyl wrap pretending to be wood. The materials are what they look like.</p>
+    </div>
+
+    <div class="material-pair">
+      <img src="assets/detail-grille.png" alt="Macro of the perforated steel grille with warm screen glow ghosting through the perforations">
+      <img src="assets/detail-knob.png" alt="Macro of the brushed aluminium control plate with knurled volume knob, three labelled buttons, and a single ochre LED">
+    </div>
+
+    <dl class="material-list">
+      <div class="material-row"><dt>Chassis</dt><dd>1 mm folded mild steel · powder-coated RAL 9001 off-white</dd></div>
+      <div class="material-row"><dt>Grille</dt><dd>1.5 mm steel · 2 mm-diameter perforations at 4 mm pitch · water-jet cut</dd></div>
+      <div class="material-row"><dt>Diffuser</dt><dd>4 mm frosted float-glass panel</dd></div>
+      <div class="material-row"><dt>Control plate</dt><dd>2 mm 6061-T6 aluminium · brushed, natural anodised</dd></div>
+      <div class="material-row"><dt>Knob</dt><dd>Machined aluminium · 36 mm dia · matte-black anodised cap</dd></div>
+      <div class="material-row"><dt>Fasteners</dt><dd>Stainless steel · M4 slot-head · oriented vertically</dd></div>
+      <div class="material-row"><dt>Binding posts</dt><dd>WBT NextGen · gold-plated · 5-way through-hole</dd></div>
+      <div class="material-row"><dt>Feet</dt><dd>4 × silicone bumpers · undermount</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ─────────────── EVENING SITUATION ─────────────── -->
+<section class="split reverse">
+  <div class="wrap" style="display:contents;">
+    <img src="assets/situ-livingroom.png" alt="The Monitor in a domestic living-room setting at evening, on a Danish-modern teak credenza, screen glowing warm">
+    <div class="split-text">
+      <div class="eyebrow">Quiet by design</div>
+      <h3>When the room dims, the <em>Monitor recedes.</em></h3>
+      <p>The off-white chassis sits down into low evening light. The screen contributes a soft horizontal band of warm glow through the grille — enough to confirm music is playing, not enough to compete with the lamp on the table.</p>
+      <p>This is hi-fi for people who turn the lights down, not up.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── CONSTRUCTION ─────────────── -->
+<section class="orbit" style="background: linear-gradient(180deg, #0A0A08 0%, #100F0D 50%, #0A0A08 100%);">
+  <div class="wrap">
+    <div class="orbit-text" style="padding-bottom: 40px;">
+      <div class="eyebrow">How it goes together</div>
+      <h2>Five layers. <em>Five honest pieces.</em></h2>
+      <p>Folded steel chassis. Brushed aluminium control plate. Vertical IPS screen. Frosted glass diffuser. Perforated steel grille. Bolted up by hand on a workshop bench in batches of 25.</p>
+    </div>
+    <div class="orbit-image">
+      <img src="assets/construction-exploded.png" alt="Light exploded view of The Monitor showing the five layers of construction: perforated grille, frosted glass, vertical IPS screen, brushed aluminium control plate, off-white steel chassis">
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── BACK PANEL DETAIL ─────────────── -->
+<section class="back">
+  <div class="wrap" style="display:contents;">
+    <img src="assets/back-connectors.png" alt="The back of The Monitor showing four gold-plated WBT binding posts in a 2x2 grid, USB-C input, and six horizontal cooling vent slots">
+    <div class="back-text">
+      <div class="eyebrow">Connections</div>
+      <h3>One cable in. <em>Four cables out.</em></h3>
+      <ul class="back-list">
+        <li>USB-C single-cable input — data and 5 V power on one connection</li>
+        <li>Four gold-plated WBT NextGen binding posts in a 2 × 2 grid: L+, R+, L−, R−</li>
+        <li>Six horizontal cooling-vent slots cut into the back panel for passive thermal management</li>
+        <li>Single-board computer accessible by removing four slot-head screws on the rear plate</li>
+        <li>No ground loop — the chassis is bonded to the audio ground only at one point</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── SPECS ─────────────── -->
+<section class="specs" id="specs">
+  <div class="wrap">
+    <div class="specs-head">
+      <div class="eyebrow">Specifications</div>
+      <h2>Every dimension considered.</h2>
+    </div>
+    <div class="specs-grid">
+      <div class="spec-group">
+        <h4>Form</h4>
+        <div class="spec-row"><span class="lbl">Dimensions</span><span class="val">180 × 150 × 360 mm</span></div>
+        <div class="spec-row"><span class="lbl">Weight</span><span class="val">~ 2.2 kg</span></div>
+        <div class="spec-row"><span class="lbl">Chassis</span><span class="val">Folded mild steel · powder-coated RAL 9001</span></div>
+        <div class="spec-row"><span class="lbl">Control plate</span><span class="val">2 mm brushed 6061-T6 aluminium</span></div>
+        <div class="spec-row"><span class="lbl">Volume knob</span><span class="val">36 mm machined aluminium · matte-black cap</span></div>
+        <div class="spec-row"><span class="lbl">Buttons</span><span class="val">3 × momentary · screen-printed labels</span></div>
+        <div class="spec-row"><span class="lbl">Fasteners</span><span class="val">M4 stainless slot-head · 4 visible front, 4 rear</span></div>
+      </div>
+      <div class="spec-group">
+        <h4>Electronics</h4>
+        <div class="spec-row"><span class="lbl">Display</span><span class="val">7.84″ IPS · 1280 × 400 · rotated 90°</span></div>
+        <div class="spec-row"><span class="lbl">Touch</span><span class="val">Capacitive multi-touch</span></div>
+        <div class="spec-row"><span class="lbl">SBC</span><span class="val">Raspberry Pi 5 · 8 GB</span></div>
+        <div class="spec-row"><span class="lbl">DAC</span><span class="val">I²S HAT · 24-bit / 384 kHz · DSD256</span></div>
+        <div class="spec-row"><span class="lbl">Amp</span><span class="val">Class-D · 2 × 30 W into 8 Ω</span></div>
+        <div class="spec-row"><span class="lbl">Connectivity</span><span class="val">USB-C (data + power) · Wi-Fi 6 · Ethernet</span></div>
+        <div class="spec-row"><span class="lbl">Outputs</span><span class="val">4 × WBT gold binding posts (L / R)</span></div>
+        <div class="spec-row"><span class="lbl">Firmware</span><span class="val">Open-source · squeezelite · ALSA</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── PRICING / CTA ─────────────── -->
+<section class="cta" id="cta">
+  <div class="wrap-narrow">
+    <div class="eyebrow">Made by hand · made in Australia</div>
+    <h2>Built in batches of 25. <em>Numbered + signed.</em></h2>
+    <p style="color:var(--text-soft); max-width:560px; margin:0 auto 36px; line-height:1.7;">
+      We build twenty-five units at a time on a workshop bench in regional Victoria. Each Monitor is numbered, signed underneath, and shipped with the names of the people who built it. The current batch is sold out; the next batch opens in eight weeks.
+    </p>
+    <div class="price"><b>$1,890 AUD</b> &nbsp;·&nbsp; build queue · 18 months</div>
+    <a class="cta-btn" href="mailto:waitlist@thewoodgrain.audio?subject=Monitor%20%E2%80%94%20Reserve">Join the waitlist</a>
+    <div class="cta-secondary">No deposit. We'll write to you when batch #4 opens for orders.</div>
+  </div>
+</section>
+
+<!-- ─────────────── FOOTER ─────────────── -->
+<footer>
+  <div class="open-source">Open-source hardware · firmware on GitHub · designed for sound</div>
+  <p class="acknowledgement">We acknowledge the Wurundjeri Woi-wurrung people of the Kulin Nation as the Traditional Owners of the lands on which this work is undertaken, and pay our respects to Elders past, present and emerging.</p>
+  <p class="copyright">© 2026 · The Monitor · concept design · ValueBull × Katapult</p>
+</footer>
+
+</body>
+</html>

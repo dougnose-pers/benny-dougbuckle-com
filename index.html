@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>benny — launch pages</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A08;
+  --bg-card: #161614;
+  --line: rgba(255,255,255,0.08);
+  --text: #E8E4DC;
+  --text-soft: #A39C8E;
+  --text-mute: #6E685D;
+  --accent: #D4A855;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 720px; width: 100%; }
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(36px, 6vw, 56px);
+  letter-spacing: -0.5px;
+  margin-bottom: 16px;
+}
+h1 em { color: var(--accent); font-style: italic; }
+.lede { color: var(--text-soft); font-size: 18px; max-width: 540px; margin-bottom: 48px; }
+.list { display: grid; gap: 12px; }
+a.card {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24px 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.card-title { font-size: 17px; letter-spacing: 0.2px; }
+.card-meta { color: var(--text-mute); font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; }
+.arrow { color: var(--accent); margin-left: 16px; }
+footer { margin-top: 64px; color: var(--text-mute); font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Launch <em>pages</em></h1>
+    <p class="lede">A working set of launch pages by Doug Buckle, in collaboration with Katapult.</p>
+    <div class="list">
+      <a class="card" href="/the-monitor/">
+        <div>
+          <div class="card-title">The Monitor</div>
+          <div class="card-meta">Steel, glass, aluminium &middot; Numbered batches of 25</div>
+        </div>
+        <span class="arrow">&rarr;</span>
+      </a>
+      <a class="card" href="/the-cast/">
+        <div>
+          <div class="card-title">The Cast</div>
+          <div class="card-meta">Pigmented Jesmonite, terrazzo &middot; Poured in batches of 10</div>
+        </div>
+        <span class="arrow">&rarr;</span>
+      </a>
+    </div>
+    <footer>benny.dougbuckle.com</footer>
+  </div>
+</body>
+</html>

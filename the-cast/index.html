@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cast — Hi-fi network streamer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A08;
+  --bg-soft: #111110;
+  --bg-card: #161614;
+  --line: rgba(255,255,255,0.06);
+  --line-soft: rgba(255,255,255,0.04);
+  --text: #E8E4DC;
+  --text-soft: #A39C8E;
+  --text-mute: #6E685D;
+  /* The Cast accent: warm brass, not the Monitor's ochre */
+  --accent: #C9A26A;
+  --accent-soft: rgba(201,162,106,0.15);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999;
+  mix-blend-mode: overlay;
+}
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.wrap-narrow { max-width: 760px; margin: 0 auto; padding: 0 32px; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(10,10,8,0.7);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 32px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; letter-spacing: 0.5px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand em { color: var(--accent); font-style: normal; }
+.concept-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: 1.5px;
+  color: var(--text-mute);
+  border: 1px solid var(--line);
+  padding: 4px 8px; border-radius: 2px;
+  font-style: normal;
+}
+@media (max-width: 880px) { .concept-badge { display: none; } }
+.nav-links { display: flex; gap: 28px; font-size: 13px; color: var(--text-soft); }
+.nav-links a { color: inherit; text-decoration: none; transition: color .25s; }
+.nav-links a:hover { color: var(--text); }
+.nav-buy {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); border: 1px solid var(--accent-soft);
+  padding: 7px 16px; border-radius: 2px;
+  text-decoration: none; transition: background .25s;
+}
+.nav-buy:hover { background: var(--accent-soft); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; padding: 100px 0 60px;
+}
+.hero-inner { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: center; }
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 28px;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 6vw, 88px);
+  font-weight: 400; letter-spacing: -1.5px;
+  line-height: 1.05; margin-bottom: 24px;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero-tag {
+  font-size: 21px; color: var(--text-soft);
+  line-height: 1.55; max-width: 460px; margin-bottom: 22px;
+  font-weight: 300;
+}
+.hero-sub { font-size: 14px; color: var(--text-mute); max-width: 380px; }
+.hero-image { position: relative; }
+.hero-image img {
+  width: 100%; border-radius: 4px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+}
+
+/* MACRO ORBIT — full-bleed material moment */
+.macro {
+  margin-top: 40px;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 90px;
+}
+.macro-text { text-align: center; padding-bottom: 50px; }
+.macro-text .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.macro-text h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 400; letter-spacing: -0.5px;
+  line-height: 1.15; max-width: 720px; margin: 0 auto 22px;
+}
+.macro-text h2 em { font-style: italic; color: var(--accent); }
+.macro-text p {
+  font-size: 17px; color: var(--text-soft);
+  max-width: 560px; margin: 0 auto;
+  line-height: 1.7;
+}
+.macro-image img { width: 100%; }
+
+/* SPLIT */
+.split {
+  padding: 110px 0;
+  border-top: 1px solid var(--line-soft);
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+}
+.split.reverse > img { grid-column: 2; grid-row: 1; }
+.split.reverse > .split-text { grid-column: 1; grid-row: 1; }
+.split img { border-radius: 4px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+.split-text .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.split-text h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 400; letter-spacing: -0.4px;
+  line-height: 1.2; margin-bottom: 22px;
+}
+.split-text h3 em { font-style: italic; color: var(--accent); }
+.split-text p { font-size: 16px; color: var(--text-soft); line-height: 1.75; margin-bottom: 16px; }
+.split-text p:last-child { margin-bottom: 0; }
+
+/* FEATURES */
+.features { padding: 110px 0; border-top: 1px solid var(--line-soft); }
+.features-head { text-align: center; margin-bottom: 70px; }
+.features-head .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 18px;
+}
+.features-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 4vw, 52px); font-weight: 400;
+  letter-spacing: -0.5px; line-height: 1.15;
+}
+.features-head h2 em { font-style: italic; color: var(--accent); }
+.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.feat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 36px 32px;
+  transition: border-color .3s, transform .3s;
+}
+.feat-card:hover { border-color: var(--accent-soft); transform: translateY(-2px); }
+.feat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--accent); letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+.feat-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 400; line-height: 1.3;
+  margin-bottom: 14px;
+}
+.feat-card p { font-size: 14px; color: var(--text-soft); line-height: 1.7; }
+
+/* MATERIALS */
+.materials { padding: 110px 0; border-top: 1px solid var(--line-soft); }
+.materials-head { max-width: 720px; margin: 0 auto 70px; text-align: center; }
+.materials-head .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 16px;
+}
+.materials-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 4vw, 52px); font-weight: 400;
+  letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 18px;
+}
+.materials-head h2 em { font-style: italic; color: var(--accent); }
+.materials-head p { font-size: 17px; color: var(--text-soft); line-height: 1.65; }
+.material-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 80px; }
+.material-pair img { border-radius: 4px; }
+.material-list { max-width: 720px; margin: 0 auto; border-top: 1px solid var(--line-soft); }
+.material-row {
+  display: grid; grid-template-columns: minmax(180px, 1fr) 2fr;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.material-row dt {
+  color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+}
+.material-row dd { color: var(--text-soft); }
+
+/* SPECS */
+.specs { padding: 110px 0; border-top: 1px solid var(--line-soft); }
+.specs-head { text-align: center; margin-bottom: 60px; }
+.specs-head .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 16px;
+}
+.specs-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 4vw, 52px); font-weight: 400;
+  letter-spacing: -0.5px; line-height: 1.15;
+}
+.specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; max-width: 880px; margin: 0 auto; }
+.spec-group h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--accent-soft);
+}
+.spec-row {
+  display: flex; justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.spec-row .lbl { color: var(--text-mute); }
+.spec-row .val { color: var(--text); font-weight: 400; text-align: right; }
+
+/* BACK PANEL */
+.back {
+  padding: 110px 0;
+  border-top: 1px solid var(--line-soft);
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+}
+.back img { border-radius: 4px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+.back-text .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.back-text h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 3vw, 42px); font-weight: 400;
+  letter-spacing: -0.4px; line-height: 1.2; margin-bottom: 22px;
+}
+.back-list { list-style: none; }
+.back-list li {
+  font-size: 14px; color: var(--text-soft);
+  padding: 10px 0; padding-left: 22px;
+  position: relative; line-height: 1.6;
+  border-bottom: 1px solid var(--line-soft);
+}
+.back-list li:last-child { border-bottom: 0; }
+.back-list li::before {
+  content: '·'; color: var(--accent);
+  position: absolute; left: 6px; font-size: 18px; line-height: 1;
+}
+
+/* CTA */
+.cta { padding: 110px 0; border-top: 1px solid var(--line-soft); text-align: center; }
+.cta .eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 22px;
+}
+.cta h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 4.5vw, 60px); font-weight: 400;
+  letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 28px;
+}
+.cta h2 em { font-style: italic; color: var(--accent); }
+.price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; color: var(--text-soft);
+  letter-spacing: 1px; margin-bottom: 32px;
+}
+.price b { color: var(--accent); font-weight: 400; font-size: 22px; }
+.cta-btn {
+  display: inline-block;
+  background: var(--accent); color: #0A0A08;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 16px 40px; border-radius: 2px;
+  text-decoration: none; font-weight: 400;
+  transition: opacity .25s;
+}
+.cta-btn:hover { opacity: 0.9; }
+.cta-secondary { margin-top: 22px; font-size: 12px; color: var(--text-mute); }
+
+/* FOOTER */
+footer {
+  padding: 60px 0 40px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 12px; color: var(--text-mute);
+  line-height: 1.8;
+}
+footer .open-source { font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; margin-bottom: 12px; }
+footer .acknowledgement { max-width: 540px; margin: 0 auto 12px; font-style: italic; }
+footer .copyright { letter-spacing: 1px; }
+
+/* RESPONSIVE */
+@media (max-width: 880px) {
+  .wrap, .wrap-narrow, nav { padding-left: 20px; padding-right: 20px; }
+  .hero { padding: 60px 0 40px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+  .nav-links { display: none; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .split, .back { grid-template-columns: 1fr; gap: 40px; padding: 70px 0; }
+  .split.reverse > img,
+  .split.reverse > .split-text { grid-column: 1; grid-row: auto; }
+  .specs-grid { grid-template-columns: 1fr; gap: 40px; }
+  .material-pair { grid-template-columns: 1fr; }
+  .materials, .features, .specs, .cta { padding: 70px 0; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">The <em>Cast</em>
+    <span class="concept-badge">CONCEPT · DESIGN EXPLORATION</span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#materials">Materials</a>
+    <a href="#specs">Specs</a>
+    <a href="#cta">Reserve</a>
+  </div>
+  <a class="nav-buy" href="#cta">Reserve</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">Cast hi-fi · numbered + signed</div>
+        <h1>The <em>Cast</em></h1>
+        <p class="hero-tag">Hi-fi cast in the workshop. Every unit one of one.</p>
+        <p class="hero-sub">A pigmented Jesmonite slab with recycled-glass and brass chips, set around an aluminium chassis. Ground flat. Numbered.</p>
+      </div>
+      <div class="hero-image">
+        <img src="assets/hero-three-quarter.png" alt="The Cast — three-quarter hero, pigmented Jesmonite slab with terrazzo chips of recycled glass and brass, brass-anodised aluminium volume knob, screen showing now-playing UI">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MATERIAL MACRO -->
+<section class="macro">
+  <div class="wrap">
+    <div class="macro-text">
+      <div class="eyebrow">No two are alike</div>
+      <h2>The chips set <em>where they fall.</em></h2>
+      <p>Each Cast is poured by hand from pigmented Jesmonite mixed with hand-broken recycled bottle glass and brass swarf from the workshop's scrap bin. The chip distribution sets in the mould. We don't pattern it. We don't Photoshop it.</p>
+    </div>
+    <div class="macro-image">
+      <img src="assets/macro-surface.png" alt="Macro of The Cast surface — chips of cobalt-blue glass, pale-amber glass, and curls of brass swarf set flush in pale-cream pigmented Jesmonite, with embossed unit number CAST 04 · 17 / 25">
+    </div>
+  </div>
+</section>
+
+<!-- SHELF SITUATION -->
+<section class="split">
+  <div class="wrap" style="display:contents;">
+    <img src="assets/situ-shelf.png" alt="The Cast on a brass-fitted oak audiophile shelf between a turntable and a brushed-aluminium integrated amplifier">
+    <div class="split-text">
+      <div class="eyebrow">Made for the shelf</div>
+      <h3>Lies low between a <em>turntable</em> and an <em>amp.</em></h3>
+      <p>320 mm wide, 180 mm deep, 70 mm tall. The footprint of an album sleeve. The presence of an architectural object.</p>
+      <p>The Cast doesn't compete with your other gear — it joins it on a different register. Where your turntable speaks of mechanism and your amp speaks of voltage, the Cast speaks of stone.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="features-head">
+      <div class="eyebrow">Designed with intent</div>
+      <h2>Three decisions that <em>shape every other one.</em></h2>
+    </div>
+    <div class="feat-grid">
+      <article class="feat-card">
+        <div class="feat-num">01</div>
+        <h4>No two are alike.</h4>
+        <p>Each Cast is poured by hand from pigmented Jesmonite mixed with recycled glass and brass chips. The chip distribution sets in the mould. We don't pattern it. What you see is what cured.</p>
+      </article>
+      <article class="feat-card">
+        <div class="feat-num">02</div>
+        <h4>One sharp edge in a soft surface.</h4>
+        <p>The 7.84-inch screen aperture is the only hard rectangle on the device. The cast around it is intentionally imperfect — a small ridge here, a bright shard there. The contrast is the design.</p>
+      </article>
+      <article class="feat-card">
+        <div class="feat-num">03</div>
+        <h4>Brass is the only accent.</h4>
+        <p>A brass-anodised aluminium knob. Brass binding posts on the back. Brass swarf in the cast. One material family from the front face to the back panel. No LEDs, no labelled buttons, no graphics — the material is the language.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- MATERIALS -->
+<section class="materials" id="materials">
+  <div class="wrap">
+    <div class="materials-head">
+      <div class="eyebrow">Honest materials</div>
+      <h2>Stone, glass, brass, aluminium. <em>That's the list.</em></h2>
+      <p>The Jesmonite is real. The bottle glass is from real bottles. The brass comes from a tin under the workshop bench. The aluminium chassis is machined in Geelong. The screen is the only part shipped from far away.</p>
+    </div>
+
+    <div class="material-pair">
+      <img src="assets/detail-knob.png" alt="Macro of the brass-anodised aluminium volume knob set into the cast surface, with the embossed unit number CAST 04 · 17 / 25 below it">
+      <img src="assets/detail-screen-edge.png" alt="Macro of the meeting-line where the screen aperture's hard rectangular edge meets the soft cast terrazzo surface">
+    </div>
+
+    <dl class="material-list">
+      <div class="material-row"><dt>Body</dt><dd>Pigmented Jesmonite (acrylic-modified mineral composite) · pale-cream base</dd></div>
+      <div class="material-row"><dt>Chips</dt><dd>Hand-broken recycled cobalt-blue + pale-amber bottle glass</dd></div>
+      <div class="material-row"><dt>Brass</dt><dd>Hand-curled brass swarf, sourced from the workshop's own scrap bin</dd></div>
+      <div class="material-row"><dt>Chassis</dt><dd>Machined 6061-T6 aluminium · cast in during the pour</dd></div>
+      <div class="material-row"><dt>Knob</dt><dd>Machined aluminium · 36 mm dia · brass-anodised</dd></div>
+      <div class="material-row"><dt>Screen glass</dt><dd>2 mm anti-reflective float glass</dd></div>
+      <div class="material-row"><dt>Binding posts</dt><dd>WBT NextGen · gold-plated · 5-way through-hole</dd></div>
+      <div class="material-row"><dt>Feet</dt><dd>4 × silicone bumpers · cast in</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- LIVING ROOM SITUATION -->
+<section class="split reverse">
+  <div class="wrap" style="display:contents;">
+    <img src="assets/situ-livingroom.png" alt="The Cast on a travertine console in a domestic living room with morning sun-drenched linen curtains and a ceramic stoneware bowl with a dried flower stem">
+    <div class="split-text">
+      <div class="eyebrow">Architectural, not electronic</div>
+      <h3>Belongs near <em>the bowl on the console,</em> not the cables behind the TV.</h3>
+      <p>The cast surface picks up where travertine, terrazzo, and rammed earth leave off. Pale, considered, slightly imperfect. Better in morning light than under spotlights.</p>
+      <p>Place it on a dining-room sideboard. On a study desk. On the windowsill above the radio that still works. The Cast doesn't read as electronics.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONSTRUCTION (the pour story) -->
+<section class="macro" style="background: linear-gradient(180deg, #0A0A08 0%, #100F0D 50%, #0A0A08 100%);">
+  <div class="wrap">
+    <div class="macro-text">
+      <div class="eyebrow">Made by hand · made in Australia</div>
+      <h2>Poured at <em>a workshop bench in regional Victoria.</em></h2>
+      <p>The aluminium chassis goes into the mould first. Pigment is weighed to one decigram. Glass and brass are added by hand. The Jesmonite is poured around it all, set for 24 hours, demoulded, ground flat. One Cast takes a working day; ten share a batch.</p>
+    </div>
+    <div class="macro-image">
+      <img src="assets/construction-pour.png" alt="A workshop bench scene before a pour — silicone mould holding the aluminium chassis insert, jars of Jesmonite pigment, cobalt and amber glass chips, brass swarf, scale, mixing stick, notebook with handwritten ratios, blue nitrile gloves">
+    </div>
+  </div>
+</section>
+
+<!-- BACK PANEL -->
+<section class="back">
+  <div class="wrap" style="display:contents;">
+    <img src="assets/back-connectors.png" alt="The back of The Cast showing the cast-in aluminium connector panel with four gold WBT binding posts, USB-C input, and horizontal cooling vent slots">
+    <div class="back-text">
+      <div class="eyebrow">Connections</div>
+      <h3>The cast wraps <em>around the panel.</em></h3>
+      <ul class="back-list">
+        <li>USB-C single-cable input — data and 5 V power on one connection</li>
+        <li>Four gold-plated WBT NextGen binding posts in a 2 × 2 grid: L+, R+, L−, R−</li>
+        <li>Six horizontal cooling-vent slots cut into the cast-in aluminium insert (not the cast)</li>
+        <li>Aluminium chassis insert is cast in during the pour — the Jesmonite cures around it; nothing screws into the cast</li>
+        <li>Underside hosts four silicone bumpers and an embossed unit number — eg "CAST 04 · 17 / 25"</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section class="specs" id="specs">
+  <div class="wrap">
+    <div class="specs-head">
+      <div class="eyebrow">Specifications</div>
+      <h2>Every cast considered.</h2>
+    </div>
+    <div class="specs-grid">
+      <div class="spec-group">
+        <h4>Form</h4>
+        <div class="spec-row"><span class="lbl">Dimensions</span><span class="val">320 × 180 × 70 mm</span></div>
+        <div class="spec-row"><span class="lbl">Weight</span><span class="val">~ 2.6 kg (varies ± 5 %)</span></div>
+        <div class="spec-row"><span class="lbl">Body</span><span class="val">Pigmented Jesmonite · pale-cream base</span></div>
+        <div class="spec-row"><span class="lbl">Chips</span><span class="val">Recycled cobalt-blue + amber bottle glass · brass swarf</span></div>
+        <div class="spec-row"><span class="lbl">Chassis</span><span class="val">6061-T6 aluminium · cast in</span></div>
+        <div class="spec-row"><span class="lbl">Volume knob</span><span class="val">36 mm machined aluminium · brass-anodised</span></div>
+        <div class="spec-row"><span class="lbl">Controls</span><span class="val">1 × knob · long-press for sleep</span></div>
+        <div class="spec-row"><span class="lbl">Feet</span><span class="val">4 × silicone bumpers · cast in</span></div>
+      </div>
+      <div class="spec-group">
+        <h4>Electronics</h4>
+        <div class="spec-row"><span class="lbl">Display</span><span class="val">7.84″ IPS · 1280 × 400 · flush behind 2 mm AR glass</span></div>
+        <div class="spec-row"><span class="lbl">Touch</span><span class="val">Capacitive multi-touch</span></div>
+        <div class="spec-row"><span class="lbl">SBC</span><span class="val">Raspberry Pi 5 · 8 GB</span></div>
+        <div class="spec-row"><span class="lbl">DAC</span><span class="val">I²S HAT · 24-bit / 384 kHz · DSD256</span></div>
+        <div class="spec-row"><span class="lbl">Amp</span><span class="val">Class-D · 2 × 30 W into 8 Ω</span></div>
+        <div class="spec-row"><span class="lbl">Connectivity</span><span class="val">USB-C (data + power) · Wi-Fi 6 · Ethernet</span></div>
+        <div class="spec-row"><span class="lbl">Outputs</span><span class="val">4 × WBT gold binding posts (L / R)</span></div>
+        <div class="spec-row"><span class="lbl">Firmware</span><span class="val">Open-source · squeezelite · ALSA</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+  <div class="wrap-narrow">
+    <div class="eyebrow">Numbered · signed · cast in Victoria</div>
+    <h2>Built in batches of ten. <em>One mould, ten lifetimes.</em></h2>
+    <p style="color:var(--text-soft); max-width:560px; margin:0 auto 36px; line-height:1.7;">
+      Each silicone mould lasts ten pours before the surface fatigues and the chips start to bridge. We retire the mould, photograph it, and start the next one. The current mould is on its third pour; the next batch begins in twelve weeks.
+    </p>
+    <div class="price"><b>$2,250 AUD</b> &nbsp;·&nbsp; build queue · 12 months</div>
+    <a class="cta-btn" href="mailto:waitlist@thewoodgrain.audio?subject=Cast%20%E2%80%94%20Reserve">Join the waitlist</a>
+    <div class="cta-secondary">No deposit. We'll write to you when the next mould begins.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="open-source">Open-source hardware · firmware on GitHub · designed for sound</div>
+  <p class="acknowledgement">We acknowledge the Wurundjeri Woi-wurrung people of the Kulin Nation as the Traditional Owners of the lands on which this work is undertaken, and pay our respects to Elders past, present and emerging.</p>
+  <p class="copyright">© 2026 · The Cast · concept design · ValueBull × Katapult</p>
+</footer>
+
+</body>
+</html>
